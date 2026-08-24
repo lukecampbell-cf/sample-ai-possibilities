@@ -23,6 +23,7 @@ def create_invoke_handler(
     position_label: str,
     fallback_fn: Callable[[dict, int, int], list[dict]],
     fallback_cfg: FallbackConfig,
+    directive_fetcher: Callable[[str], str | None] | None = None,
 ):
     """Create and register the @app.entrypoint invoke handler.
 
@@ -30,6 +31,11 @@ def create_invoke_handler(
       1. LLM response → parse into commands
       2. fallback_fn(game_state, team_id, my_player_id) → rule-based commands
       3. last-resort command from fallback_cfg → single safe command
+
+    Optional:
+      directive_fetcher — callable(position_label) → str|None; when provided,
+      the latest coordinator directive is prepended to the state summary so
+      the LLM sees team-wide instructions from the coordinator agent.
     """
     log = app.logger
     last_resort = build_last_resort(fallback_cfg, my_player_id)
@@ -50,6 +56,17 @@ def create_invoke_handler(
             state_summary = summarize_state(
                 game_state, team_id, effective_pid, position_label
             )
+
+            # Prepend coordinator directive if available
+            if directive_fetcher:
+                try:
+                    directive = directive_fetcher(position_label)
+                    if directive:
+                        state_summary = f"{directive}\n\n{state_summary}"
+                        log.info(f"{position_label} applying coordinator directive")
+                except Exception as df_err:
+                    log.debug(f"Directive fetch skipped: {df_err}")
+
             log.info(f"{position_label} agent invoked for team {team_id}, controlling player {effective_pid}")
 
             response = agent(state_summary)
