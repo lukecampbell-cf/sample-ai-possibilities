@@ -21,6 +21,33 @@ Key differences:
   (`memory_agent_base_cdk.py`, staged into each agent at deploy time)
 - System prompts instruct agents to leverage recalled history
 
+## Team Tactics
+
+This team runs a specific set of role instructions. Each role is expressed **twice** in
+`ai-*/src/main.py` — once in the `SYSTEM_PROMPT` (what the LLM is told) and once in the
+local `fallback_commands()` (deterministic rules used when the model's reply can't be
+parsed or the agent errors), so the tactics hold even on a model timeout.
+
+| Agent | Role | Behaviour |
+|---|---|---|
+| `ai-gk` (0) | Sweeper keeper | Comes off the line to `INTERCEPT` loose balls, pushes to a high sweeper line when the ball is upfield. Distributes with `GK_DISTRIBUTE` **method `KICK` only — never `THROW`**, and only to MID (2), FWD1 (3) or FWD2 (4), picking whoever is most free and furthest forward. |
+| `ai-def` (1) | Ball-winning defender | `INTERCEPT`s in its own half, then releases immediately to 2, 3 or 4 — whichever has the most space (`THROUGH` if they are ahead, else `GROUND`). Never dribbles, never passes back to the keeper. Off the ball it presses the carrier when close, otherwise tight-marks the nearest attacker. |
+| `ai-mid` (2) | Shadow forward | Operates centrally (abs(y) <= 12), constantly moving into the most open central pocket to receive. On the ball it feeds FWD1 or FWD2 if either is in space (nearest opponent > 9 units), otherwise it shoots. |
+| `ai-fwd1` (3) | Left striker, inside runs | Cycles wide-left (y ~ -18) into the middle (y ~ -1) and back out, using position hysteresis with velocity as the tie-breaker. Shoots as soon as it gets the ball inside 32 units; closes down the opposition's deepest defenders off the ball. |
+| `ai-fwd2` (4) | Wing-switching striker | Cycles right (y ~ +18) to left (y ~ -18) and back, across the full width. Shoots on receiving; closes down opposition defenders off the ball. |
+
+Tuning knobs are the named constants at the top of each fallback section
+(`SWEEP_RANGE`, `IN_SPACE_THRESHOLD`, `SHOOT_RANGE`, `WIDE_Y`/`INSIDE_Y`, `RIGHT_Y`/`LEFT_Y`, ...).
+
+Two deliberate design notes:
+
+- The shared `lib/fallback.py` configs are **not** modified — they are used by the other five
+  sample teams. Each memory agent defines its own `fallback_commands()` and only borrows the
+  shared config for its last-resort command.
+- Each agent resolves possession locally via `_possession()`, because the game server reuses
+  `agentId_0..agentId_4` for **both** teams. The index alone is ambiguous, so whichever
+  candidate is nearest the ball is treated as the real holder.
+
 ## Architecture
 
 ```
@@ -40,6 +67,42 @@ agents/
     ├── destroy_all.py            # Cross-platform teardown script
     └── README.md
 ```
+
+## Coordinator Agent
+
+The **ai-coordinator** agent acts as a tactical relay between you and the position agents.
+It does not control any player directly. Instead, it:
+
+1. Receives your natural-language instructions (e.g., "press high", "play defensively", "target the left wing")
+2. Uses Nova Pro to translate them into position-specific directives
+3. Stores the directives in a shared AgentCore Memory session (`match-{team}-COORDINATOR`)
+4. Each position agent reads the latest directive on every tick and incorporates it into its decision-making
+
+### Sending instructions
+
+Invoke the coordinator with a JSON payload:
+
+```json
+{
+  "prompt": "{\"instruction\": \"press high and win the ball back quickly\"}"
+}
+```
+
+Or simply pass a plain string as the prompt — the coordinator accepts both formats.
+
+### How it flows
+
+```
+You (instruction) ──→ ai-coordinator ──→ AgentCore Memory (shared session)
+                                              │
+      ┌───────────────────────────────────────┼───────────────────────┐
+      ▼               ▼              ▼        ▼            ▼          │
+   ai-gk          ai-def         ai-mid    ai-fwd1     ai-fwd2       │
+   (reads GK      (reads DEF     (reads    (reads      (reads        │
+    directive)     directive)     MID dir)   FWD1 dir)   FWD2 dir)    │
+```
+
+Each position agent sees the coordinator's instruction prepended to its game state summary, so the LLM naturally factors it into its command selection.
 
 ## Prerequisites
 

@@ -1,8 +1,7 @@
 """
 Deploy helper for Windows.
-Handles two known bugs in bedrock-agentcore-starter-toolkit on Windows:
+Handles known bug in bedrock-agentcore-starter-toolkit on Windows:
 1. Backslash path separators in zip entries (patches toolkit once)
-2. Missing OTEL Linux shim (patches deps cache and retries)
 
 Usage: python _deploy_helper.py <staging_dir>
 Exit codes: 0=success, 1=failed
@@ -61,30 +60,7 @@ def ensure_toolkit_patched():
         print(f"  [warn] Could not patch toolkit: {e}", flush=True)
 
 
-def inject_otel_shim(staging_dir):
-    """Inject OTEL Linux shim into the cached dependencies.zip."""
-    agentcore_dir = staging_dir / ".bedrock_agentcore"
-    if not agentcore_dir.exists():
-        return False
-    for agent_dir in agentcore_dir.iterdir():
-        if not agent_dir.is_dir():
-            continue
-        deps_zip = agent_dir / "dependencies.zip"
-        if not deps_zip.exists():
-            continue
-        with zipfile.ZipFile(str(deps_zip), 'a') as z:
-            if 'bin/opentelemetry-instrument' not in z.namelist():
-                info = zipfile.ZipInfo('bin/opentelemetry-instrument')
-                info.external_attr = 0o755 << 16
-                z.writestr(info, (
-                    '#!/usr/bin/env python3\n'
-                    'import sys\n'
-                    'from opentelemetry.instrumentation.auto_instrumentation import run\n'
-                    'sys.exit(run())\n'
-                ))
-                print("  [fix] Injected OTEL Linux shim", flush=True)
-                return True
-    return False
+
 
 
 def deploy(staging_dir):
@@ -215,14 +191,6 @@ def main():
     if success:
         sys.exit(0)
 
-    # Handle OTEL error: patch and retry
-    if "OpenTelemetry instrumentation" in output and "not found" in output:
-        print("  [fix] Patching OTEL shim and retrying...", flush=True)
-        inject_otel_shim(staging_dir)
-        success, output = deploy(staging_dir)
-        if success:
-            sys.exit(0)
-
     # Handle entrypoint error: destroy and retry clean
     if "entrypoint could not be found" in output:
         print("  [fix] Entrypoint error - destroying agent and retrying clean...", flush=True)
@@ -244,10 +212,6 @@ def main():
         if cache.exists():
             shutil.rmtree(str(cache))
         success, output = deploy(staging_dir)
-        # May hit OTEL again on fresh deploy
-        if not success and "OpenTelemetry instrumentation" in output:
-            inject_otel_shim(staging_dir)
-            success, output = deploy(staging_dir)
 
     sys.exit(0 if success else 1)
 
