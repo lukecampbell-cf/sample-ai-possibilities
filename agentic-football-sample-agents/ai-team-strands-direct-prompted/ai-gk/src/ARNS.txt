@@ -1,0 +1,12 @@
+ARNS
+
+GK:
+arn:aws:bedrock-agentcore:us-east-1:211125436484:runtime/ai_gk_memory_agent-NCLID995Fn
+DF:
+arn:aws:bedrock-agentcore:us-east-1:211125436484:runtime/ai_def_memory_agent-DN00xoD4ha
+MD:
+arn:aws:bedrock-agentcore:us-east-1:211125436484:runtime/ai_mid_memory_agent-dKyCec3ubs
+FW1:
+arn:aws:bedrock-agentcore:us-east-1:211125436484:runtime/ai_fwd1_memory_agent-lX4t8r5Mo2
+FW2:
+arn:aws:bedrock-agentcore:us-east-1:211125436484:runtime/ai_fwd2_memory_agent-dEOYA2EMKa

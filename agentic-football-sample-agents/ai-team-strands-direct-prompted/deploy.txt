@@ -1,0 +1,345 @@
+==========================================
+  AI Team (Memory) — Deploy Agents
+==========================================
+
+Checking prerequisites...
+  MEMORY_ID not set — creating memory resource automatically...
+  create_memory.py output:
+  Memory resource ready: AITeamMatchMemory-K03Bua2NT2
+Export it:  export MEMORY_ID=AITeamMatchMemory-K03Bua2NT2
+  Created MEMORY_ID: AITeamMatchMemory-K03Bua2NT2
+  agentcore CLI: OK
+  aws CLI: OK
+  AWS Account: 211125436484
+  AWS Region:  us-east-1
+
+==========================================
+  Deploying: ai-coordinator
+==========================================
+  Deploying from: /Users/lukecampbell/GitHub/sample-ai-possibilities/agentic-football-sample-agents/ai-team-strands-memory/_build/ai-coordinator
+🚀 Launching Bedrock AgentCore (cloud mode - RECOMMENDED)...
+   • Deploy Python code directly to runtime
+   • No Docker required (DEFAULT behavior)
+   • Production-ready deployment
+
+💡 Deployment options:
+   • agentcore deploy                → Cloud (current)
+   • agentcore deploy --local        → Local development
+
+✅ Reusing existing S3 bucket: bedrock-agentcore-codebuild-sources-211125436484-us-east-1
+╭────────────────────────────────────────────── Deployment Success ───────────────────────────────────────────────╮
+│ Agent Details:                                                                                                  │
+│ Agent Name: ai_coordinator_memory_agent                                                                         │
+│ Agent ARN: arn:aws:bedrock-agentcore:us-east-1:211125436484:runtime/ai_coordinator_memory_agent-eCvx0823rg      │
+│ Deployment Type: Direct Code Deploy                                                                             │
+│                                                                                                                 │
+│ 📦 Code package deployed to Bedrock AgentCore                                                                   │
+│                                                                                                                 │
+│ Next Steps:                                                                                                     │
+│    agentcore status                                                                                             │
+│    agentcore invoke '{"prompt": "Hello"}'                                                                       │
+│                                                                                                                 │
+│ 📋 CloudWatch Logs:                                                                                             │
+│    /aws/bedrock-agentcore/runtimes/ai_coordinator_memory_agent-eCvx0823rg-DEFAULT --log-stream-name-prefix      │
+│ "2026/08/20/[runtime-logs"                                                                                      │
+│    /aws/bedrock-agentcore/runtimes/ai_coordinator_memory_agent-eCvx0823rg-DEFAULT --log-stream-names            │
+│ "otel-rt-logs"                                                                                                  │
+│                                                                                                                 │
+│ 🔍 GenAI Observability Dashboard:                                                                               │
+│    https://console.aws.amazon.com/cloudwatch/home?region=us-east-1#gen-ai-observability/agent-core              │
+│                                                                                                                 │
+│ ⏱️  Note: Observability data may take up to 10 minutes to appear after first launch                             │
+│                                                                                                                 │
+│ 💡 Tail logs with:                                                                                              │
+│    aws logs tail /aws/bedrock-agentcore/runtimes/ai_coordinator_memory_agent-eCvx0823rg-DEFAULT                 │
+│ --log-stream-name-prefix "2026/08/20/[runtime-logs" --follow                                                    │
+│    aws logs tail /aws/bedrock-agentcore/runtimes/ai_coordinator_memory_agent-eCvx0823rg-DEFAULT                 │
+│ --log-stream-name-prefix "2026/08/20/[runtime-logs" --since 1h                                                  │
+╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+⚠️ Recommendation: The Starter Toolkit CLI is no longer supported.
+   Please use the AgentCore CLI (@aws/agentcore) to create, develop, and deploy agents on Amazon Bedrock AgentCore.
+   New Bedrock AgentCore features are only accessible in the AgentCore CLI.
+
+   To uninstall this starter toolkit, run: pip uninstall bedrock-agentcore-starter-toolkit
+   To install the AgentCore CLI: npm install -g @aws/agentcore
+   To import existing agents, run: agentcore import
+   Set AGENTCORE_SUPPRESS_RECOMMENDATION=1 to silence this warning.
+
+  ✅ ai-coordinator: DEPLOYED
+
+==========================================
+  Deploying: ai-gk
+==========================================
+  Deploying from: /Users/lukecampbell/GitHub/sample-ai-possibilities/agentic-football-sample-agents/ai-team-strands-memory/_build/ai-gk
+🚀 Launching Bedrock AgentCore (cloud mode - RECOMMENDED)...
+   • Deploy Python code directly to runtime
+   • No Docker required (DEFAULT behavior)
+   • Production-ready deployment
+
+💡 Deployment options:
+   • agentcore deploy                → Cloud (current)
+   • agentcore deploy --local        → Local development
+
+✅ Reusing existing S3 bucket: bedrock-agentcore-codebuild-sources-211125436484-us-east-1
+╭────────────────────────────────────────────── Deployment Success ───────────────────────────────────────────────╮
+│ Agent Details:                                                                                                  │
+│ Agent Name: ai_gk_memory_agent                                                                                  │
+│ Agent ARN: arn:aws:bedrock-agentcore:us-east-1:211125436484:runtime/ai_gk_memory_agent-NCLID995Fn               │
+│ Deployment Type: Direct Code Deploy                                                                             │
+│                                                                                                                 │
+│ 📦 Code package deployed to Bedrock AgentCore                                                                   │
+│                                                                                                                 │
+│ Next Steps:                                                                                                     │
+│    agentcore status                                                                                             │
+│    agentcore invoke '{"prompt": "Hello"}'                                                                       │
+│                                                                                                                 │
+│ 📋 CloudWatch Logs:                                                                                             │
+│    /aws/bedrock-agentcore/runtimes/ai_gk_memory_agent-NCLID995Fn-DEFAULT --log-stream-name-prefix               │
+│ "2026/08/20/[runtime-logs"                                                                                      │
+│    /aws/bedrock-agentcore/runtimes/ai_gk_memory_agent-NCLID995Fn-DEFAULT --log-stream-names "otel-rt-logs"      │
+│                                                                                                                 │
+│ 🔍 GenAI Observability Dashboard:                                                                               │
+│    https://console.aws.amazon.com/cloudwatch/home?region=us-east-1#gen-ai-observability/agent-core              │
+│                                                                                                                 │
+│ ⏱️  Note: Observability data may take up to 10 minutes to appear after first launch                             │
+│                                                                                                                 │
+│ 💡 Tail logs with:                                                                                              │
+│    aws logs tail /aws/bedrock-agentcore/runtimes/ai_gk_memory_agent-NCLID995Fn-DEFAULT --log-stream-name-prefix │
+│ "2026/08/20/[runtime-logs" --follow                                                                             │
+│    aws logs tail /aws/bedrock-agentcore/runtimes/ai_gk_memory_agent-NCLID995Fn-DEFAULT --log-stream-name-prefix │
+│ "2026/08/20/[runtime-logs" --since 1h                                                                           │
+╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+⚠️ Recommendation: The Starter Toolkit CLI is no longer supported.
+   Please use the AgentCore CLI (@aws/agentcore) to create, develop, and deploy agents on Amazon Bedrock AgentCore.
+   New Bedrock AgentCore features are only accessible in the AgentCore CLI.
+
+   To uninstall this starter toolkit, run: pip uninstall bedrock-agentcore-starter-toolkit
+   To install the AgentCore CLI: npm install -g @aws/agentcore
+   To import existing agents, run: agentcore import
+   Set AGENTCORE_SUPPRESS_RECOMMENDATION=1 to silence this warning.
+
+  ✅ ai-gk: DEPLOYED
+
+==========================================
+  Deploying: ai-def
+==========================================
+  Deploying from: /Users/lukecampbell/GitHub/sample-ai-possibilities/agentic-football-sample-agents/ai-team-strands-memory/_build/ai-def
+🚀 Launching Bedrock AgentCore (cloud mode - RECOMMENDED)...
+   • Deploy Python code directly to runtime
+   • No Docker required (DEFAULT behavior)
+   • Production-ready deployment
+
+💡 Deployment options:
+   • agentcore deploy                → Cloud (current)
+   • agentcore deploy --local        → Local development
+
+✅ Reusing existing S3 bucket: bedrock-agentcore-codebuild-sources-211125436484-us-east-1
+╭────────────────────────────────────────────── Deployment Success ───────────────────────────────────────────────╮
+│ Agent Details:                                                                                                  │
+│ Agent Name: ai_def_memory_agent                                                                                 │
+│ Agent ARN: arn:aws:bedrock-agentcore:us-east-1:211125436484:runtime/ai_def_memory_agent-DN00xoD4ha              │
+│ Deployment Type: Direct Code Deploy                                                                             │
+│                                                                                                                 │
+│ 📦 Code package deployed to Bedrock AgentCore                                                                   │
+│                                                                                                                 │
+│ Next Steps:                                                                                                     │
+│    agentcore status                                                                                             │
+│    agentcore invoke '{"prompt": "Hello"}'                                                                       │
+│                                                                                                                 │
+│ 📋 CloudWatch Logs:                                                                                             │
+│    /aws/bedrock-agentcore/runtimes/ai_def_memory_agent-DN00xoD4ha-DEFAULT --log-stream-name-prefix              │
+│ "2026/08/20/[runtime-logs"                                                                                      │
+│    /aws/bedrock-agentcore/runtimes/ai_def_memory_agent-DN00xoD4ha-DEFAULT --log-stream-names "otel-rt-logs"     │
+│                                                                                                                 │
+│ 🔍 GenAI Observability Dashboard:                                                                               │
+│    https://console.aws.amazon.com/cloudwatch/home?region=us-east-1#gen-ai-observability/agent-core              │
+│                                                                                                                 │
+│ ⏱️  Note: Observability data may take up to 10 minutes to appear after first launch                             │
+│                                                                                                                 │
+│ 💡 Tail logs with:                                                                                              │
+│    aws logs tail /aws/bedrock-agentcore/runtimes/ai_def_memory_agent-DN00xoD4ha-DEFAULT                         │
+│ --log-stream-name-prefix "2026/08/20/[runtime-logs" --follow                                                    │
+│    aws logs tail /aws/bedrock-agentcore/runtimes/ai_def_memory_agent-DN00xoD4ha-DEFAULT                         │
+│ --log-stream-name-prefix "2026/08/20/[runtime-logs" --since 1h                                                  │
+╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+⚠️ Recommendation: The Starter Toolkit CLI is no longer supported.
+   Please use the AgentCore CLI (@aws/agentcore) to create, develop, and deploy agents on Amazon Bedrock AgentCore.
+   New Bedrock AgentCore features are only accessible in the AgentCore CLI.
+
+   To uninstall this starter toolkit, run: pip uninstall bedrock-agentcore-starter-toolkit
+   To install the AgentCore CLI: npm install -g @aws/agentcore
+   To import existing agents, run: agentcore import
+   Set AGENTCORE_SUPPRESS_RECOMMENDATION=1 to silence this warning.
+
+  ✅ ai-def: DEPLOYED
+
+==========================================
+  Deploying: ai-mid
+==========================================
+  Deploying from: /Users/lukecampbell/GitHub/sample-ai-possibilities/agentic-football-sample-agents/ai-team-strands-memory/_build/ai-mid
+🚀 Launching Bedrock AgentCore (cloud mode - RECOMMENDED)...
+   • Deploy Python code directly to runtime
+   • No Docker required (DEFAULT behavior)
+   • Production-ready deployment
+
+💡 Deployment options:
+   • agentcore deploy                → Cloud (current)
+   • agentcore deploy --local        → Local development
+
+✅ Reusing existing S3 bucket: bedrock-agentcore-codebuild-sources-211125436484-us-east-1
+╭────────────────────────────────────────────── Deployment Success ───────────────────────────────────────────────╮
+│ Agent Details:                                                                                                  │
+│ Agent Name: ai_mid_memory_agent                                                                                 │
+│ Agent ARN: arn:aws:bedrock-agentcore:us-east-1:211125436484:runtime/ai_mid_memory_agent-dKyCec3ubs              │
+│ Deployment Type: Direct Code Deploy                                                                             │
+│                                                                                                                 │
+│ 📦 Code package deployed to Bedrock AgentCore                                                                   │
+│                                                                                                                 │
+│ Next Steps:                                                                                                     │
+│    agentcore status                                                                                             │
+│    agentcore invoke '{"prompt": "Hello"}'                                                                       │
+│                                                                                                                 │
+│ 📋 CloudWatch Logs:                                                                                             │
+│    /aws/bedrock-agentcore/runtimes/ai_mid_memory_agent-dKyCec3ubs-DEFAULT --log-stream-name-prefix              │
+│ "2026/08/20/[runtime-logs"                                                                                      │
+│    /aws/bedrock-agentcore/runtimes/ai_mid_memory_agent-dKyCec3ubs-DEFAULT --log-stream-names "otel-rt-logs"     │
+│                                                                                                                 │
+│ 💡 Tail logs with:                                                                                              │
+│    aws logs tail /aws/bedrock-agentcore/runtimes/ai_mid_memory_agent-dKyCec3ubs-DEFAULT                         │
+│ --log-stream-name-prefix "2026/08/20/[runtime-logs" --follow                                                    │
+│    aws logs tail /aws/bedrock-agentcore/runtimes/ai_mid_memory_agent-dKyCec3ubs-DEFAULT                         │
+│ --log-stream-name-prefix "2026/08/20/[runtime-logs" --since 1h                                                  │
+╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+⚠️ Recommendation: The Starter Toolkit CLI is no longer supported.
+   Please use the AgentCore CLI (@aws/agentcore) to create, develop, and deploy agents on Amazon Bedrock AgentCore.
+   New Bedrock AgentCore features are only accessible in the AgentCore CLI.
+
+   To uninstall this starter toolkit, run: pip uninstall bedrock-agentcore-starter-toolkit
+   To install the AgentCore CLI: npm install -g @aws/agentcore
+   To import existing agents, run: agentcore import
+   Set AGENTCORE_SUPPRESS_RECOMMENDATION=1 to silence this warning.
+
+  ✅ ai-mid: DEPLOYED
+
+==========================================
+  Deploying: ai-fwd1
+==========================================
+  Deploying from: /Users/lukecampbell/GitHub/sample-ai-possibilities/agentic-football-sample-agents/ai-team-strands-memory/_build/ai-fwd1
+🚀 Launching Bedrock AgentCore (cloud mode - RECOMMENDED)...
+   • Deploy Python code directly to runtime
+   • No Docker required (DEFAULT behavior)
+   • Production-ready deployment
+
+💡 Deployment options:
+   • agentcore deploy                → Cloud (current)
+   • agentcore deploy --local        → Local development
+
+✅ Reusing existing S3 bucket: bedrock-agentcore-codebuild-sources-211125436484-us-east-1
+╭─────────────────────────────────────────────────────────────────── Deployment Success ────────────────────────────────────────────────────────────────────╮
+│ Agent Details:                                                                                                                                            │
+│ Agent Name: ai_fwd1_memory_agent                                                                                                                          │
+│ Agent ARN: arn:aws:bedrock-agentcore:us-east-1:211125436484:runtime/ai_fwd1_memory_agent-lX4t8r5Mo2                                                       │
+│ Deployment Type: Direct Code Deploy                                                                                                                       │
+│                                                                                                                                                           │
+│ 📦 Code package deployed to Bedrock AgentCore                                                                                                             │
+│                                                                                                                                                           │
+│ Next Steps:                                                                                                                                               │
+│    agentcore status                                                                                                                                       │
+│    agentcore invoke '{"prompt": "Hello"}'                                                                                                                 │
+│                                                                                                                                                           │
+│ 📋 CloudWatch Logs:                                                                                                                                       │
+│    /aws/bedrock-agentcore/runtimes/ai_fwd1_memory_agent-lX4t8r5Mo2-DEFAULT --log-stream-name-prefix "2026/08/20/[runtime-logs"                            │
+│    /aws/bedrock-agentcore/runtimes/ai_fwd1_memory_agent-lX4t8r5Mo2-DEFAULT --log-stream-names "otel-rt-logs"                                              │
+│                                                                                                                                                           │
+│ 💡 Tail logs with:                                                                                                                                        │
+│    aws logs tail /aws/bedrock-agentcore/runtimes/ai_fwd1_memory_agent-lX4t8r5Mo2-DEFAULT --log-stream-name-prefix "2026/08/20/[runtime-logs" --follow     │
+│    aws logs tail /aws/bedrock-agentcore/runtimes/ai_fwd1_memory_agent-lX4t8r5Mo2-DEFAULT --log-stream-name-prefix "2026/08/20/[runtime-logs" --since 1h   │
+╰───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+⚠️ Recommendation: The Starter Toolkit CLI is no longer supported.
+   Please use the AgentCore CLI (@aws/agentcore) to create, develop, and deploy agents on Amazon Bedrock AgentCore.
+   New Bedrock AgentCore features are only accessible in the AgentCore CLI.
+
+   To uninstall this starter toolkit, run: pip uninstall bedrock-agentcore-starter-toolkit
+   To install the AgentCore CLI: npm install -g @aws/agentcore
+   To import existing agents, run: agentcore import
+   Set AGENTCORE_SUPPRESS_RECOMMENDATION=1 to silence this warning.
+
+  ✅ ai-fwd1: DEPLOYED
+
+==========================================
+  Deploying: ai-fwd2
+==========================================
+  Deploying from: /Users/lukecampbell/GitHub/sample-ai-possibilities/agentic-football-sample-agents/ai-team-strands-memory/_build/ai-fwd2
+🚀 Launching Bedrock AgentCore (cloud mode - RECOMMENDED)...
+   • Deploy Python code directly to runtime
+   • No Docker required (DEFAULT behavior)
+   • Production-ready deployment
+
+💡 Deployment options:
+   • agentcore deploy                → Cloud (current)
+   • agentcore deploy --local        → Local development
+
+✅ Reusing existing S3 bucket: bedrock-agentcore-codebuild-sources-211125436484-us-east-1
+╭─────────────────────────────────────────────────────────────────── Deployment Success ────────────────────────────────────────────────────────────────────╮
+│ Agent Details:                                                                                                                                            │
+│ Agent Name: ai_fwd2_memory_agent                                                                                                                          │
+│ Agent ARN: arn:aws:bedrock-agentcore:us-east-1:211125436484:runtime/ai_fwd2_memory_agent-dEOYA2EMKa                                                       │
+│ Deployment Type: Direct Code Deploy                                                                                                                       │
+│                                                                                                                                                           │
+│ 📦 Code package deployed to Bedrock AgentCore                                                                                                             │
+│                                                                                                                                                           │
+│ Next Steps:                                                                                                                                               │
+│    agentcore status                                                                                                                                       │
+│    agentcore invoke '{"prompt": "Hello"}'                                                                                                                 │
+│                                                                                                                                                           │
+│ 📋 CloudWatch Logs:                                                                                                                                       │
+│    /aws/bedrock-agentcore/runtimes/ai_fwd2_memory_agent-dEOYA2EMKa-DEFAULT --log-stream-name-prefix "2026/08/20/[runtime-logs"                            │
+│    /aws/bedrock-agentcore/runtimes/ai_fwd2_memory_agent-dEOYA2EMKa-DEFAULT --log-stream-names "otel-rt-logs"                                              │
+│                                                                                                                                                           │
+│ 💡 Tail logs with:                                                                                                                                        │
+│    aws logs tail /aws/bedrock-agentcore/runtimes/ai_fwd2_memory_agent-dEOYA2EMKa-DEFAULT --log-stream-name-prefix "2026/08/20/[runtime-logs" --follow     │
+│    aws logs tail /aws/bedrock-agentcore/runtimes/ai_fwd2_memory_agent-dEOYA2EMKa-DEFAULT --log-stream-name-prefix "2026/08/20/[runtime-logs" --since 1h   │
+╰───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+⚠️ Recommendation: The Starter Toolkit CLI is no longer supported.
+   Please use the AgentCore CLI (@aws/agentcore) to create, develop, and deploy agents on Amazon Bedrock AgentCore.
+   New Bedrock AgentCore features are only accessible in the AgentCore CLI.
+
+   To uninstall this starter toolkit, run: pip uninstall bedrock-agentcore-starter-toolkit
+   To install the AgentCore CLI: npm install -g @aws/agentcore
+   To import existing agents, run: agentcore import
+   Set AGENTCORE_SUPPRESS_RECOMMENDATION=1 to silence this warning.
+
+  ✅ ai-fwd2: DEPLOYED
+
+Attaching AgentCore Memory permissions to execution roles...
+  ✅ Memory permissions attached to: AmazonBedrockAgentCoreSDKRuntime-us-east-1-16767700b2
+  ✅ Memory permissions attached to: AmazonBedrockAgentCoreSDKRuntime-us-east-1-2170975016
+  ✅ Memory permissions attached to: AmazonBedrockAgentCoreSDKRuntime-us-east-1-528ac0609a
+  ✅ Memory permissions attached to: AmazonBedrockAgentCoreSDKRuntime-us-east-1-6fb7e31a7a
+  ✅ Memory permissions attached to: AmazonBedrockAgentCoreSDKRuntime-us-east-1-7b5bc697a4
+  ✅ Memory permissions attached to: AmazonBedrockAgentCoreSDKRuntime-us-east-1-7e4962a088
+  ✅ Memory permissions attached to: AmazonBedrockAgentCoreSDKRuntime-us-east-1-825bcc253b
+  ✅ Memory permissions attached to: AmazonBedrockAgentCoreSDKRuntime-us-east-1-be57f9556b
+  ✅ Memory permissions attached to: AmazonBedrockAgentCoreSDKRuntime-us-east-1-d6c0ee843f
+  ✅ Memory permissions attached to: AmazonBedrockAgentCoreSDKRuntime-us-east-1-e76ed023af
+  ✅ Memory permissions attached to: AmazonBedrockAgentCoreSDKRuntime-us-east-1-f9e62d179e
+
+==========================================
+  Deployment Summary
+==========================================
+
+  Deployed: ai-coordinator ai-gk ai-def ai-mid ai-fwd1 ai-fwd2
+  Failed:   none
+  Account:  211125436484
+  Region:   us-east-1
+  Memory:   AITeamMatchMemory-K03Bua2NT2
+
+All agents deployed successfully.
+
+Cleaning up build directory...

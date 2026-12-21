@@ -222,7 +222,6 @@ name = "$agentNameClean"
 version = "0.1.0"
 requires-python = ">=3.10"
 dependencies = [
-    "aws-opentelemetry-distro",
     "bedrock-agentcore >= 1.9.1",
     "strands-agents >= 1.15.0",
 ]

@@ -1,76 +1,99 @@
 """
-AI Soccer Defender Agent (Memory) — Controls ONLY player 1 (Defender).
-Uses Strands SDK + Amazon Nova Lite + AgentCore Memory for cross-tick recall.
+AI Soccer Defender Agent — Controls player 1.
+Pure deterministic logic for guaranteed <100ms response time.
 """
 
-import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "lib")); sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "..", "lib"))
+import json
+import os, sys
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "lib"))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "..", "lib"))
 from _bootstrap import setup_lib_path; setup_lib_path(__file__)
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-
 from bedrock_agentcore.runtime import BedrockAgentCoreApp
-from memory_agent_base import create_memory_agent
-from agent_base import create_invoke_handler
-from fallback import build_fallback, DEF_CONFIG
+from state import get_goal_positions, dist, _player_idx, _is_my_team, _possession_idx
 
 app = BedrockAgentCoreApp()
 
 MY_PLAYER_ID = 1
 POSITION_LABEL = "DEF"
 
-SYSTEM_PROMPT = f"""You are an AI soccer defender controlling ONLY player {MY_PLAYER_ID} (the Defender) in a 5v5 match. You receive game state each tick and must return commands for YOUR player only.
 
-You have MEMORY of previous ticks. Use recalled history to:
-- Remember which opponent forwards made dangerous runs and mark them tighter
-- Recall patterns of opponent attacks (e.g. always attacking down the left)
-- Adjust defensive positioning based on what worked or failed earlier
+def _cmd(cmd_type, params, duration=0):
+    return {"commandType": cmd_type, "playerId": MY_PLAYER_ID,
+            "parameters": params, "duration": duration}
 
-## Your Role — Defender
-- Stay between the ball and your goal to shield the goalkeeper
-- MARK the most dangerous opponent (closest to your goal or carrying the ball)
-- INTERCEPT loose balls in your defensive third
-- PRESS_BALL when an opponent with the ball enters your zone
-- When you win the ball, PASS to the midfielder or a forward — don't dribble upfield
-- Hold your defensive shape; don't chase the ball into the opponent's half
-- Conserve stamina for crucial defensive sprints
 
-## Available Commands (commandType → parameters)
+def decide(game_state, team_id, my_player_id):
+    ball = game_state.get("ball", {})
+    ball_pos = ball.get("position", {"x": 0, "y": 0})
+    players = game_state.get("players", [])
+    my_goal_x, opp_goal_x = get_goal_positions(team_id)
 
-ONE-SHOT:
-- MOVE_TO: target_x (float), target_y (float), sprint (bool)
-- PASS: target_player_id (int), type ("GROUND"|"AERIAL"|"THROUGH") — only if you have ball
-- SHOOT: aim_location ("TL"|"TR"|"BL"|"BR"|"CENTER"), power (0.0-1.0) — only if you have ball
-- SLIDE_TACKLE: target_player_id (int), sprint (bool), distance (float) — risky aggressive tackle
-- GK_DISTRIBUTE: target_player_id (int), method ("THROW"|"KICK") — GK only
+    me = next((p for p in players
+               if _player_idx(p) == my_player_id and _is_my_team(p, team_id)), None)
+    if not me:
+        return [_cmd("MOVE_TO", {"target_x": my_goal_x * 0.5, "target_y": 0.0, "sprint": False})]
 
-MAINTAINED:
-- PRESS_BALL: intensity (0.0-1.0) — pressure ball carrier
-- MARK: target_player_id (int), tightness ("LOOSE"|"TIGHT") — man-mark opponent
-- INTERCEPT: aggressive (bool) — predict and intercept the ball
-- FOLLOW_PLAYER: target_player_id (int), target_team ("HOME"|"AWAY"), distance (float)
+    pos = me.get("position", {"x": 0, "y": 0})
+    d_ball = dist(pos, ball_pos)
+    possession_id = _possession_idx(ball)
+    ball_is_free = ball.get("isFree", True)
 
-TACTICAL:
-- SET_STANCE: stance (0=Balanced, 1=Attack, 2=Defend)
-- CLEAR_OVERRIDE: {{}} — return to default AI
-- RESET: {{}} — clear all overrides for team
+    # Possession detection
+    i_have_ball = (
+        (possession_id == my_player_id and d_ball < 10.0)
+        or (d_ball < 3.0 and not ball_is_free)
+        or (d_ball < 1.5)
+    )
 
-## Field
-- Coordinates: x roughly -55 to +55, y roughly -35 to +35
-- Team 0 (HOME) defends -x, attacks toward +x
-- Team 1 (AWAY) defends +x, attacks toward -x
+    # 1. Have ball → pass to forward with most space
+    if i_have_ball:
+        teammates = [p for p in players
+                     if _is_my_team(p, team_id) and _player_idx(p) in (2, 3, 4)]
+        target_id = 3
+        if teammates:
+            opponents = [p for p in players if not _is_my_team(p, team_id)]
+            def space(pl):
+                pp = pl.get("position", {})
+                if not opponents:
+                    return 99.0
+                return min(dist(pp, o.get("position", {})) for o in opponents)
+            target_id = _player_idx(max(teammates, key=space))
+        return [_cmd("PASS", {"target_player_id": target_id, "type": "GROUND"})]
 
-## Response
-Return ONLY a JSON array with exactly ONE command for player {MY_PLAYER_ID}.
-Example: [{{"commandType":"MARK","playerId":{MY_PLAYER_ID},"parameters":{{"target_player_id":3,"tightness":"TIGHT"}},"duration":5}}]
-Return ONLY the JSON array, no text before or after."""
+    # 2. Ball loose and close → intercept (only in own half)
+    ball_in_own_half = abs(ball_pos.get("x", 0) - my_goal_x) < abs(ball_pos.get("x", 0) - opp_goal_x)
+    if d_ball < 12.0 and (ball_is_free or possession_id is None) and ball_in_own_half:
+        return [_cmd("INTERCEPT", {"aggressive": True}, duration=2)]
 
-fallback_commands = build_fallback(DEF_CONFIG)
+    # 3. Opponent has ball close → press (only in own half)
+    if not ball_is_free and possession_id is not None and d_ball < 15.0 and ball_in_own_half:
+        return [_cmd("PRESS_BALL", {"intensity": 0.8}, duration=2)]
 
-agent = create_memory_agent(SYSTEM_PROMPT, MY_PLAYER_ID, POSITION_LABEL, model_id="us.amazon.nova-lite-v1:0")
-create_invoke_handler(
-    app, agent, MY_PLAYER_ID, POSITION_LABEL, fallback_commands,
-    fallback_cfg=DEF_CONFIG,
-)
+    # 4. Position between ball and goal — stay in own half
+    target_x = my_goal_x * 0.5
+    target_y = max(-14.0, min(14.0, ball_pos.get("y", 0) * 0.4))
+    # Clamp: never cross the halfway line (x=0)
+    if my_goal_x < 0:
+        target_x = max(my_goal_x, min(0.0, target_x))
+    else:
+        target_x = min(my_goal_x, max(0.0, target_x))
+    return [_cmd("MOVE_TO", {"target_x": target_x, "target_y": target_y, "sprint": False})]
+
+
+@app.entrypoint
+async def invoke(payload, context):
+    try:
+        prompt = payload.get("prompt", "{}")
+        prompt_data = json.loads(prompt) if isinstance(prompt, str) else prompt
+        game_state = prompt_data.get("gameState", {})
+        team_id = prompt_data.get("teamId", 0)
+        my_players = prompt_data.get("myPlayers", [MY_PLAYER_ID])
+        effective_pid = my_players[0] if my_players else MY_PLAYER_ID
+        yield json.dumps(decide(game_state, team_id, effective_pid))
+    except Exception:
+        yield json.dumps([_cmd("MOVE_TO", {"target_x": -30.0, "target_y": 0.0, "sprint": False})])
+
 
 if __name__ == "__main__":
     app.run()

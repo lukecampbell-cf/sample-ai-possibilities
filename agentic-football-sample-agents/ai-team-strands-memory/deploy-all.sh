@@ -134,6 +134,11 @@ for agent in "${AGENTS[@]}"; do
   # Copy memory_agent_base.py (team-level shared module)
   cp "$SCRIPT_DIR/memory_agent_base.py" "$STAGE/memory_agent_base.py"
 
+  # Copy tactical_advisor.py (background LLM advisor)
+  if [ -f "$SCRIPT_DIR/tactical_advisor.py" ]; then
+    cp "$SCRIPT_DIR/tactical_advisor.py" "$STAGE/tactical_advisor.py"
+  fi
+
   # Copy requirements.txt
   cp "$AGENT_SRC/requirements.txt" "$STAGE/requirements.txt"
 
