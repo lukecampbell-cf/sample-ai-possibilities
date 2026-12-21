@@ -54,6 +54,21 @@ class _FakeAgentCoreMemorySessionManager:
         pass
 
 
+class _FakeMemoryClient:
+    """Minimal stand-in for MemoryClient. Stores nothing, returns nothing."""
+    def __init__(self, **kwargs):
+        pass
+
+    def list_events(self, **kwargs):
+        return []
+
+    def create_event(self, **kwargs):
+        return {}
+
+    def list_memories(self, **kwargs):
+        return []
+
+
 def mock_agentcore_memory():
     """Inject fake bedrock_agentcore + memory modules for memory-enabled agents.
 
@@ -67,7 +82,9 @@ def mock_agentcore_memory():
     config_mod = type(sys)("bedrock_agentcore.memory.integrations.strands.config")
     session_mod = type(sys)("bedrock_agentcore.memory.integrations.strands.session_manager")
 
+    mem_mod.MemoryClient = _FakeMemoryClient
     strands_mod.AgentCoreMemorySessionManager = _FakeAgentCoreMemorySessionManager
+    session_mod.AgentCoreMemorySessionManager = _FakeAgentCoreMemorySessionManager
     config_mod.AgentCoreMemoryConfig = _FakeAgentCoreMemoryConfig
 
     sys.modules["bedrock_agentcore.memory"] = mem_mod
